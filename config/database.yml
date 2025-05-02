@@ -1,0 +1,12 @@
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  pool: 5
+
+development:
+  <<: *default
+  database: boutique_website_development
+  username: postgres    # The PostgreSQL username (in your case, it should be `postgres`)
+  password: Pavi@810    # Add your PostgreSQL password here
+  host: localhost
+  port: 5432

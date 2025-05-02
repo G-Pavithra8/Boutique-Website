@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boutique Shop</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f9f9f9;
+            margin: 0;
+            padding: 20px;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            background-color: #fff;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #ff4081;
+        }
+        nav {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+        nav a {
+            text-decoration: none;
+            color: #007bff;
+            font-weight: bold;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .filter {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .filter select, .filter button {
+            padding: 10px;
+            margin-right: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        .filter button {
+            background-color: #ff4081;
+            color: white;
+            cursor: pointer;
+        }
+        .filter button:hover {
+            background-color: #e91e63;
+        }
+        .product-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+        .product-card {
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            width: 250px;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+        }
+        .product-card:hover {
+            transform: scale(1.05);
+        }
+        .product-card img {
+            width: 250px;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+        .product-card h2 {
+            font-size: 18px;
+            margin: 10px 0;
+        }
+        .product-card p {
+            font-size: 16px;
+            color: #666;
+        }
+        .product-card button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .product-card button:hover {
+            background-color: #0056b3;
+        }
+        .cart {
+            margin-top: 30px;
+            background-color: white;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            max-width: 300px;
+            margin: 30px auto;
+        }
+        .cart ul {
+            list-style: none;
+            padding: 0;
+        }
+        .cart ul li {
+            padding: 10px 0;
+            display: flex;
+            justify-content: space-between;
+        }
+        .cart button {
+            margin-top: 10px;
+            background-color: #ff4081;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Welcome to Boutique Shop</h1>
+    <nav>
+        <a href="#">Women</a>
+        <a href="#">Men</a>
+        <a href="#">Kids</a>
+        <a href="#">Accessories</a>
+    </nav>
+</header>
+
+<div class="container">
+
+    <div class="filter">
+        <label for="size">Filter by Size:</label>
+        <select id="size">
+            <option value="">All</option>
+            <option value="S">Small</option>
+            <option value="M">Medium</option>
+            <option value="L">Large</option>
+        </select>
+
+        <label for="color">Filter by Color:</label>
+        <select id="color">
+            <option value="">All</option>
+            <option value="red">Red</option>
+            <option value="blue">Blue</option>
+            <option value="green">Green</option>
+        </select>
+
+        <button id="filterButton">Filter Products</button>
+    </div>
+
+    <div class="product-grid" id="productList">
+        <% @products.each do |product| %>
+        <div class="product-card" data-size="<%= product.size %>" data-color="<%= product.color %>">
+            <img src="<%= product.image_url %>" alt="<%= product.name %>">
+            <h2><%= product.name %></h2>
+            <p>Price: $<%= product.price %></p>
+            <button class="addToCart">Add to Cart</button>
+        </div>
+        <% end %>
+    </div>
+
+    <div class="cart">
+        <h3>Your Shopping Cart:</h3>
+        <ul id="cartItems"></ul>
+        <button id="checkoutButton">Proceed to Checkout</button>
+
+        <!-- Checkout Form -->
+        <div class="checkout" id="checkoutForm" style="display: none;">
+            <h4>Checkout Form:</h4>
+            <label for="name">Name:</label><br/>
+            <input type="text" id="name" required><br/>
+
+            <label for="address">Address:</label><br/>
+            <input type="text" id="address" required><br/>
+
+            <button id="placeOrderButton">Place Order</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+// JavaScript for interactivity
+let cart = [];
+
+document.querySelectorAll('.addToCart').forEach(button => {
+    button.addEventListener('click', function() {
+        const product = this.parentElement;
+        const productName = product.querySelector('h2').innerText;
+
+        cart.push(productName);
+        updateCart();
+        alert(`${productName} added to cart!`);
+    });
+});
+
+function updateCart() {
+    const cartItems = document.getElementById('cartItems');
+    cartItems.innerHTML = '';
+
+    cart.forEach(item => {
+        const li = document.createElement('li');
+        li.textContent = item;
+        cartItems.appendChild(li);
+    });
+}
+
+document.getElementById('filterButton').addEventListener('click', function() {
+    const selectedSize = document.getElementById('size').value;
+    const selectedColor = document.getElementById('color').value;
+
+    document.querySelectorAll('.product-card').forEach(product => {
+        const productSize = product.getAttribute('data-size');
+        const productColor = product.getAttribute('data-color');
+
+        if ((selectedSize === '' || productSize === selectedSize) &&
+            (selectedColor === '' || productColor === selectedColor)) {
+            product.style.display = 'block';
+        } else {
+            product.style.display = 'none';
+        }
+    });
+});
+
+document.getElementById('checkoutButton').addEventListener('click', function() {
+    document.getElementById('checkoutForm').style.display = 'block';
+});
+
+document.getElementById('placeOrderButton').addEventListener('click', function() {
+    alert('Thank you for your order!');
+    cart = [];
+    updateCart();
+    document.getElementById('checkoutForm').style.display = 'none';
+});
+</script>
+
+</body>
+</html>
